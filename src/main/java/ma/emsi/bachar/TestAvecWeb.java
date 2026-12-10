@@ -26,6 +26,8 @@ import dev.langchain4j.web.search.tavily.TavilyWebSearchEngine;
 import dev.langchain4j.rag.content.retriever.WebSearchContentRetriever;
 import dev.langchain4j.rag.DefaultRetrievalAugmentor;
 import dev.langchain4j.rag.query.router.DefaultQueryRouter;
+import dev.langchain4j.rag.query.router.LanguageModelQueryRouter;
+import java.util.Map;
 public class TestAvecWeb {
     public static void main(String[] args) {
         String cle = System.getenv("GEMINI_KEY");
@@ -56,7 +58,15 @@ public class TestAvecWeb {
         ContentRetriever retrieverWeb = WebSearchContentRetriever.builder()
                 .webSearchEngine(moteurWeb)
                 .build();
-        DefaultQueryRouter routeur = new DefaultQueryRouter(contentRetriever, retrieverWeb);
+        // DefaultQueryRouter routeur = new DefaultQueryRouter(contentRetriever, retrieverWeb);
+
+        LanguageModelQueryRouter routeur = LanguageModelQueryRouter.builder()
+                .chatModel(model)
+                .retrieverToDescription(Map.of(
+                        contentRetriever, "Support de cours sur le RAG et le fine-tuning",
+                        retrieverWeb, "Recherche Web pour l’actualité, le sport ou les questions hors du cours"
+                ))
+                .build();
 
         DefaultRetrievalAugmentor augmentor = DefaultRetrievalAugmentor.builder()
                 .queryRouter(routeur)
